@@ -1,9 +1,13 @@
 # MIB Extractor
 
-![Python Version](https://img.shields.io/badge/python-3.13%2B-blue)
-![Coverage](https://img.shields.io/badge/coverage-89%25-brightgreen)
+![Python Version](https://img.shields.io/badge/python-3.13%2B-blue?style=plastic&logo=python&logoColor=white)
+![Version](https://img.shields.io/badge/version-0.1.0-blueviolet?style=plastic)
+![Coverage](https://codecov.io/gh/OWNER/REPO/branch/main/graph/badge.svg)
+![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)
 
 `mib-extractor` is a CLI tool to archive Mission Information Bases (MIB), inspect SPIDs, and generate serializable SPID parameter maps (`pickle` or `parquet`).
+
+> Replace `OWNER/REPO` in CI/Coverage badge URLs with your GitHub repository path.
 
 ## Quick Start
 
