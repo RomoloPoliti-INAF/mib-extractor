@@ -61,6 +61,7 @@ addopts = [
     "--cov-report=xml:coverage/coverage.xml", 
     "--cov-report=json:coverage/coverage.json",
     "--cov-branch",
+    "--cov"
 
    
 ]
