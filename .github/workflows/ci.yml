@@ -27,15 +27,14 @@ jobs:
         run: poetry install --with test
 
       - name: Run tests
-        run: poetry run pytest --cov --junitxml=junit.xml -o junit_family=legacy
+        run: poetry run pytest --cov --cov-report=xml:coverage/coverage.xml
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v5
         with:
+          fail_ci_if_error: true # optional (default = false)
+          files: ./coverage/coverage.xml # optional
+          flags: pytest # optional
+          name: codecov-umbrella # optional
           token: ${{ secrets.CODECOV_TOKEN }}
-      - name: Upload test results to Codecov
-        if: ${{ !cancelled() }}
-        uses: codecov/test-results-action@v5
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          report-type: test_results
+          verbose: true # optional (default = false)
