@@ -6,7 +6,7 @@ on:
   pull_request:
 
 jobs:
-  tests and coverage:
+  tests_and_coverage:
     runs-on: ubuntu-latest
     permissions:
       contents: read
