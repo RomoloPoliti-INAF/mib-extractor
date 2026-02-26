@@ -1,0 +1,273 @@
+{
+	"folders": [
+		{
+			"path": "."
+		}
+	],
+	"settings": {
+		"files.exclude": {
+			"**/__pycache__": true,
+			"**/*.pyc": true,
+			"**/*.pyo": true
+		},
+		"todo-tree.tree.scanAtStartup": true,
+		"todo-tree.highlights.enabled": false,
+		"todo-tree.general.tags": [
+			"TODO",
+			"todo",
+			"SUGGESTION",
+			"suggestion",
+			"BUG",
+			"FIX",
+			"FIXME",
+			"fix",
+			"fixme",
+			"MARK",
+			"mark",
+			"?",
+			"QUESTION",
+			"question",
+			"OBSOLETE",
+			"DEPRECATED",
+			"REMOVE",
+			"obsolete",
+			"deprecated",
+			"remove"
+		],
+		"todo-tree.general.tagGroups": {
+			"TODO": [
+				"TODO",
+				"todo"
+			],
+			"SUGGESTION": [
+				"SUGGESTION",
+				"suggestion"
+			],
+			"BUG": [
+				"BUG",
+				"FIX",
+				"FIXME",
+				"fix",
+				"fixme"
+			],
+			"MARK": [
+				"MARK",
+				"mark"
+			],
+			"QUESTION": [
+				"?",
+				"QUESTION",
+				"question"
+			],
+			"OBSOLETE": [
+				"OBSOLETE",
+				"DEPRECATED",
+				"REMOVE",
+				"obsolete",
+				"deprecated",
+				"remove"
+			]
+		},
+		"todo-tree.regex.regex": "((//|#|<!--|;|/\\*|^)((\\s+(!|\\?|\\*|\\-))?(\\s+\\[ \\])?|(\\s+(!|\\?|\\*)\\s+\\[.\\])?)\\s*($TAGS)\\s*:)",
+		"todo-tree.general.periodicRefreshInterval": 1,
+		"todo-tree.highlights.customHighlight": {
+			"TODO": {
+				"icon": "checklist",
+				"fontWeight": "bold",
+				"type": "tag",
+				"gutterIcon": true,
+				"iconColour": "#FF8C00"
+			},
+			"BUG": {
+				"icon": "bug"
+			},
+			"MARK": {
+				"icon": "bookmark"
+			},
+			"SUGGESTION": {
+				"icon": "light-bulb",
+				"fontWeight": "bold"
+			},
+			"QUESTION": {
+				"icon": "question",
+				"fontWeight": "bold",
+				"type": "tag",
+				"gutterIcon": true,
+				"iconColour": "#3498DB"
+			},
+			"OBSOLETE": {
+				"icon": "circle-slash",
+				"fontWeight": "bold",
+				"type": "tag",
+				"gutterIcon": true,
+				"iconColour": "#FF0000"
+			}
+		},
+		"todo-tree.highlights.defaultHighlight": {
+			"type": "text",
+			"foreground": "#6A9955",
+			"backgroundColor": "transparent"
+		},
+		"todo-tree.tree.labelFormat": "${tag:uppercase} ${after} [${filename}]",
+		"todo-tree.tree.tooltipFormat": "${filename}:[${line}] in ${filepath}",
+		"todo-tree.filtering.includeGlobs": [
+			"**/*.py"
+		],
+		"better-comments.tags": [
+			{
+				"tag": "- [x]",
+				"color": "#6a6758",
+				"strikethrough": false,
+				"underline": false,
+				"backgroundColor": "transparent",
+				"bold": false,
+				"italic": false
+			},
+			{
+				"tag": "[x]",
+				"color": "#6a6758",
+				"strikethrough": false,
+				"underline": false,
+				"backgroundColor": "transparent",
+				"bold": false,
+				"italic": false
+			},
+			{
+				"tag": "!",
+				"color": "#FF2D00",
+				"strikethrough": false,
+				"underline": false,
+				"backgroundColor": "transparent",
+				"bold": false,
+				"italic": false
+			},
+			{
+				"tag": "?",
+				"color": "#3498DB",
+				"strikethrough": false,
+				"underline": false,
+				"backgroundColor": "transparent",
+				"bold": false,
+				"italic": false
+			},
+			{
+				"tag": "todo",
+				"color": "#FF8C00",
+				"strikethrough": false,
+				"underline": false,
+				"backgroundColor": "transparent",
+				"bold": false,
+				"italic": false
+			},
+			{
+				"tag": "[ ] todo",
+				"color": "#FF8C00",
+				"strikethrough": false,
+				"underline": false,
+				"backgroundColor": "transparent",
+				"bold": false,
+				"italic": false
+			},
+			{
+				"tag": "- [ ] todo",
+				"color": "#FF8C00",
+				"strikethrough": false,
+				"underline": false,
+				"backgroundColor": "transparent",
+				"bold": false,
+				"italic": false
+			},
+			{
+				"tag": "bug",
+				"color": "#FF2D00",
+				"strikethrough": false,
+				"underline": false,
+				"backgroundColor": "transparent",
+				"bold": false,
+				"italic": false
+			},
+			{
+				"tag": "[ ] bug",
+				"color": "#FF2D00",
+				"strikethrough": false,
+				"underline": false,
+				"backgroundColor": "transparent",
+				"bold": false,
+				"italic": false
+			},
+			{
+				"tag": "- [ ] bug",
+				"color": "#FF2D00",
+				"strikethrough": false,
+				"underline": false,
+				"backgroundColor": "transparent",
+				"bold": false,
+				"italic": false
+			},
+			{
+				"tag": "fix",
+				"color": "#FF2D00",
+				"strikethrough": false,
+				"underline": false,
+				"backgroundColor": "transparent",
+				"bold": false,
+				"italic": false
+			},
+			{
+				"tag": "[ ] fix",
+				"color": "#FF2D00",
+				"strikethrough": false,
+				"underline": false,
+				"backgroundColor": "transparent",
+				"bold": false,
+				"italic": false
+			},
+			{
+				"tag": "- [ ] fix",
+				"color": "#FF2D00",
+				"strikethrough": false,
+				"underline": false,
+				"backgroundColor": "transparent",
+				"bold": false,
+				"italic": false
+			},
+			{
+				"tag": "*",
+				"color": "#98C379",
+				"strikethrough": false,
+				"underline": false,
+				"backgroundColor": "transparent",
+				"bold": false,
+				"italic": false
+			},
+			{
+				"tag": "obsolete",
+				"color": "#B1624D",
+				"strikethrough": false,
+				"underline": false,
+				"backgroundColor": "transparent",
+				"bold": false,
+				"italic": false
+			},
+			{
+				"tag": "deprecated",
+				"color": "#B1624D",
+				"strikethrough": false,
+				"underline": false,
+				"backgroundColor": "transparent",
+				"bold": false,
+				"italic": false
+			},
+			{
+				"tag": "§",
+				"color": "#B1624D",
+				"strikethrough": false,
+				"underline": false,
+				"backgroundColor": "transparent",
+				"bold": false,
+				"italic": false
+			}
+		],
+		"logViewer.watch": [],
+	}
+}
