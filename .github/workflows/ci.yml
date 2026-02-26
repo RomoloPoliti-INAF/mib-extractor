@@ -27,7 +27,7 @@ jobs:
         run: poetry install --with test
 
       - name: Run tests
-        run: poetry run pytest -q
+        run: poetry run pytest --cov --junitxml=junit.xml -o junit_family=legacy
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v5
