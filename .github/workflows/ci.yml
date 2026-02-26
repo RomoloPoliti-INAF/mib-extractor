@@ -27,7 +27,7 @@ jobs:
         run: poetry install --with test
 
       - name: Run tests
-        run: poetry run pytest --cov --cov-report=xml:coverage/coverage.xml
+        run: poetry run pytest --cov --cov-report=xml:coverage/coverage.xml --cov-branch
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v5

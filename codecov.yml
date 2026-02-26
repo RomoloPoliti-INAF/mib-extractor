@@ -1,2 +1,11 @@
 codecov: 
  token: bc6a24b4-6421-4f94-ad8a-145e5b22c71e
+
+coverage:
+  status:
+    project:
+      default:
+        target: auto
+    patch:
+      default:
+        target: auto
