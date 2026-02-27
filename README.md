@@ -4,6 +4,7 @@
 ![Version](https://img.shields.io/badge/version-0.1.0-blueviolet?style=plastic)
 [![codecov](https://codecov.io/github/RomoloPoliti-INAF/mib-extractor/graph/badge.svg?token=C9FSBW02J5)](https://codecov.io/github/RomoloPoliti-INAF/mib-extractor)
 ![CI](https://github.com/RomoloPoliti-INAF/mib-extractor/actions/workflows/ci.yml/badge.svg)
+[![License: GPL v3+](https://img.shields.io/badge/License-GPLv3%2B-blueviolet.svg?style=plastic)](LICENSE)
 
 `mib-extractor` is a CLI tool to archive Mission Information Bases (MIB), inspect SPIDs, and generate serializable SPID parameter maps (`pickle` or `parquet`).
 
@@ -200,3 +201,8 @@ for param in params:
 - Code arguments in CLI commands support unique prefixes.
 - If a code prefix is ambiguous, CLI returns an error with possible matches.
 - Archive data is stored under `.mib_archive/` in the current working directory.
+
+## License
+
+This project is licensed under the GNU General Public License v3.0 or later (GPL-3.0-or-later).
+See the [LICENSE](LICENSE) file for details.
