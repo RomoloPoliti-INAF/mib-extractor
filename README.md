@@ -5,6 +5,7 @@
 [![codecov](https://codecov.io/github/RomoloPoliti-INAF/mib-extractor/graph/badge.svg?token=C9FSBW02J5)](https://codecov.io/github/RomoloPoliti-INAF/mib-extractor)
 ![CI](https://github.com/RomoloPoliti-INAF/mib-extractor/actions/workflows/ci.yml/badge.svg)
 [![License: GPL v3+](https://img.shields.io/badge/License-GPLv3%2B-blueviolet.svg?style=plastic)](LICENSE)
+[![DOI](https://zenodo.org/badge/1167626806.svg)](https://doi.org/10.5281/zenodo.18798971)
 
 `mib-extractor` is a CLI tool to archive Mission Information Bases (MIB), inspect SPIDs, and generate serializable SPID parameter maps (`pickle` or `parquet`).
 
@@ -206,3 +207,11 @@ for param in params:
 
 This project is licensed under the GNU General Public License v3.0 or later (GPL-3.0-or-later).
 See the [LICENSE](LICENSE) file for details.
+
+## How to Cite
+
+If you use this software in scientific work, please cite:
+
+- **MIB Extractor** (v0.1.0), DOI: https://doi.org/10.5281/zenodo.18798971
+
+Citation metadata is available in [CITATION.cff](CITATION.cff).

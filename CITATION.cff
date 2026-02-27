@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use MIB Extractor, please cite it as follows."
+title: "MIB Extractor"
+abstract: "CLI tool to archive Mission Information Bases (MIB), inspect SPIDs, and build serializable SPID parameter maps for space telemetry workflows."
+version: "0.1.0"
+doi: 10.5281/zenodo.18798971
+date-released: 2026-02-27
+url: https://github.com/RomoloPoliti-INAF/mib-extractor
+keywords:
+  - mission-information-base
+  - mib
+  - telemetry
+  - telecommand
+  - space-mission
+  - spacecraft
+  - spid
+  - scet
+authors:
+  - family-names: Politi
+    given-names: Romolo
+    orcid: https://orcid.org/0000-0002-9793-9780
+repository-code: https://github.com/RomoloPoliti-INAF/mib-extractor
+license: GPL-3.0-or-later

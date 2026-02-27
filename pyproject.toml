@@ -42,6 +42,7 @@ dependencies = [
 Repository = "https://github.com/RomoloPoliti-INAF/mib-extractor"
 Issues = "https://github.com/RomoloPoliti-INAF/mib-extractor/issues"
 Documentation = "https://github.com/RomoloPoliti-INAF/mib-extractor/tree/main/doc"
+Citation = "https://doi.org/10.5281/zenodo.18798971"
 
 [project.optional-dependencies]
 spice = ["spicepy (>=1.0.5,<2.0.0)"]
