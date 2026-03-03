@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+from collections.abc import Hashable, Mapping
 from typing import Any
 
 import pandas as pd
 
-from .telecommand_definition import Telecommand, TelecommandParameter
+from .parameter_definition import ParamDef
+from .telecommand_definition import Telecommand
 
 
 _COMMAND_COLUMN_ALIASES: dict[str, list[str]] = {
@@ -33,23 +35,35 @@ _COMMAND_COLUMN_ALIASES: dict[str, list[str]] = {
 
 _PARAMETER_COLUMN_ALIASES: dict[str, list[str]] = {
     "command_name": ["CNAME", "command_name"],
-    "element_type": ["ELTYPE", "element_type"],
-    "description": ["DESCR_CDF", "DESCR", "description"],
+    "element_type": ["ELTYPE", "CATEG", "element_type"],
+    "description": ["DESCR_CDF", "DESCR", "description","DESC"],
+    "parameter_description": ["DESC", "DESCR", "DESCR_CDF", "PARAM_DESCR", "parameter_description", "description"],
     "bit_length": ["ELLEN", "bit_length"],
     "bit_offset": ["BIT", "bit_offset"],
     "group_size": ["GRPSIZE", "group_size"],
     "parameter_name": ["PNAME", "parameter_name"],
-    "interpretation": ["INTER", "interpretation"],
-    "default_value": ["VALUE", "default_value"],
+    "interpretation": ["INTER_CPC", "INTER", "interpretation"],
+    "unit": ["UNIT", "unit"],
+    "ptc": ["PTC", "ptc"],
+    "pfc": ["PFC", "pfc"],
+    "curtx": ["DESC", "DESCR", "DESCR_CDF", "curtx"],
+    "default_value": ["DEFVAL", "VALUE", "default_value"],
     "tmid": ["TMID", "tmid"],
 }
 
 
-def _read_field(row: dict[str, Any], aliases: dict[str, list[str]], logical_name: str) -> Any:
+def _read_field(row: Mapping[Hashable, Any], aliases: dict[str, list[str]], logical_name: str) -> Any:
     for candidate in aliases[logical_name]:
         if candidate in row:
             return row[candidate]
     raise ValueError(f"Missing required column for field '{logical_name}'.")
+
+
+def _read_optional_field(row: Mapping[Hashable, Any], aliases: dict[str, list[str]], logical_name: str) -> Any | None:
+    for candidate in aliases[logical_name]:
+        if candidate in row:
+            return row[candidate]
+    return None
 
 
 def _as_int(value: Any, field: str, *, default: int = 0) -> int:
@@ -68,18 +82,53 @@ def _as_text(value: Any, default: str = "") -> str:
     return text if text else default
 
 
-def _row_to_parameter(row: dict[str, Any]) -> TelecommandParameter:
-    return TelecommandParameter(
-        command_name=_as_text(_read_field(row, _PARAMETER_COLUMN_ALIASES, "command_name")),
-        element_type=_as_text(_read_field(row, _PARAMETER_COLUMN_ALIASES, "element_type")),
-        description=_as_text(_read_field(row, _PARAMETER_COLUMN_ALIASES, "description")),
-        bit_length=_as_int(_read_field(row, _PARAMETER_COLUMN_ALIASES, "bit_length"), "bit_length", default=0),
-        bit_offset=_as_int(_read_field(row, _PARAMETER_COLUMN_ALIASES, "bit_offset"), "bit_offset", default=0),
-        group_size=_as_int(_read_field(row, _PARAMETER_COLUMN_ALIASES, "group_size"), "group_size", default=0),
-        parameter_name=_as_text(_read_field(row, _PARAMETER_COLUMN_ALIASES, "parameter_name")),
-        interpretation=_as_text(_read_field(row, _PARAMETER_COLUMN_ALIASES, "interpretation")),
-        default_value=_as_text(_read_field(row, _PARAMETER_COLUMN_ALIASES, "default_value")),
-        tmid=_as_text(_read_field(row, _PARAMETER_COLUMN_ALIASES, "tmid")),
+def _as_optional_int(value: Any) -> int | None:
+    if value is None or pd.isna(value):
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _ptc_from_interpretation(interpretation: str, bit_length: int) -> int:
+    interpretation_upper = interpretation.strip().upper()
+    if interpretation_upper == "I":
+        return 2
+    if interpretation_upper == "F" and bit_length in (32, 64):
+        return 5
+    return 1
+
+
+def _row_to_parameter(row: Mapping[Hashable, Any]) -> ParamDef:
+    description = _as_text(_read_field(row, _PARAMETER_COLUMN_ALIASES, "description"))
+    _ = _as_text(
+        _read_optional_field(row, _PARAMETER_COLUMN_ALIASES, "parameter_description"),
+        default=description,
+    )
+
+    command_name = _as_text(_read_field(row, _PARAMETER_COLUMN_ALIASES, "command_name"))
+    parameter_name = _as_text(_read_field(row, _PARAMETER_COLUMN_ALIASES, "parameter_name"))
+    bit_length = _as_int(_read_field(row, _PARAMETER_COLUMN_ALIASES, "bit_length"), "bit_length", default=0)
+    bit_offset = _as_int(_read_field(row, _PARAMETER_COLUMN_ALIASES, "bit_offset"), "bit_offset", default=0)
+    interpretation = _as_text(_read_field(row, _PARAMETER_COLUMN_ALIASES, "interpretation"), default="R")
+    ptc_value = _as_optional_int(_read_optional_field(row, _PARAMETER_COLUMN_ALIASES, "ptc"))
+    pfc_value = _as_optional_int(_read_optional_field(row, _PARAMETER_COLUMN_ALIASES, "pfc"))
+    ptc = ptc_value if ptc_value is not None else _ptc_from_interpretation(interpretation, bit_length)
+    pfc = pfc_value if pfc_value is not None else bit_length
+
+    return ParamDef(
+        identifier=description,# f"{command_name}.{parameter_name}",
+        mnemonic=parameter_name,
+        byte_location=bit_offset // 8,
+        bit_location=bit_offset % 8,
+        bit_length=bit_length,
+        unit=_as_text(_read_optional_field(row, _PARAMETER_COLUMN_ALIASES, "unit"), default=""),
+        category=_as_text(_read_field(row, _PARAMETER_COLUMN_ALIASES, "element_type"), default="N"),
+        curtx=_as_text(_read_optional_field(row, _PARAMETER_COLUMN_ALIASES, "curtx"), default=description),
+        natur=interpretation,
+        ptc=ptc,
+        pfc=pfc,
     )
 
 

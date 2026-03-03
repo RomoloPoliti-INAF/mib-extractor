@@ -12,8 +12,8 @@ from mib_extractor.build_command_map import (
 
 
 class _FakeMib:
-    def __init__(self, ccf: pd.DataFrame, cdf: pd.DataFrame) -> None:
-        self._tables = {"CCF": ccf, "CDF": cdf}
+    def __init__(self, ccf: pd.DataFrame, cdf: pd.DataFrame, cpc: pd.DataFrame) -> None:
+        self._tables = {"CCF": ccf, "CDF": cdf, "CPC": cpc}
 
     def get_table(self, table_name: str) -> pd.DataFrame:
         return self._tables[table_name.upper()]
@@ -33,8 +33,15 @@ def test_build_command_map_table_filters_and_merges_by_apid() -> None:
             {"CNAME": "CMD_B", "PNAME": "PAR_C", "ELTYPE": "A"},
         ]
     )
+    cpc = pd.DataFrame(
+        [
+            {"PNAME": "PAR_A", "DESC": "Param A", "PTC": 1, "PFC": 8, "UNIT": "", "CATEG": "A", "INTER": "R", "DEFVAL": ""},
+            {"PNAME": "PAR_B", "DESC": "Param B", "PTC": 1, "PFC": 8, "UNIT": "", "CATEG": "A", "INTER": "R", "DEFVAL": ""},
+            {"PNAME": "PAR_C", "DESC": "Param C", "PTC": 1, "PFC": 8, "UNIT": "", "CATEG": "A", "INTER": "R", "DEFVAL": ""},
+        ]
+    )
 
-    table = build_command_map_table(mib=_FakeMib(ccf=ccf, cdf=cdf), apid=42)
+    table = build_command_map_table(mib=_FakeMib(ccf=ccf, cdf=cdf, cpc=cpc), apid=42)
 
     assert sorted(table["CNAME"].unique().tolist()) == ["CMD_A"]
     assert sorted(table["PNAME"].dropna().tolist()) == ["PAR_A", "PAR_B"]
@@ -43,9 +50,10 @@ def test_build_command_map_table_filters_and_merges_by_apid() -> None:
 def test_build_command_map_table_raises_on_missing_apid() -> None:
     ccf = pd.DataFrame([{"CNAME": "CMD_A", "APID": 42, "TYPE": 1, "STYPE": 1}])
     cdf = pd.DataFrame([{"CNAME": "CMD_A", "PNAME": "PAR_A", "ELTYPE": "A"}])
+    cpc = pd.DataFrame([{"PNAME": "PAR_A", "DESC": "Param A", "PTC": 1, "PFC": 8, "UNIT": "", "CATEG": "A", "INTER": "R", "DEFVAL": ""}])
 
     try:
-        build_command_map_table(mib=_FakeMib(ccf=ccf, cdf=cdf), apid=999)
+        build_command_map_table(mib=_FakeMib(ccf=ccf, cdf=cdf, cpc=cpc), apid=999)
         assert False, "Expected ValueError for missing APID"
     except ValueError as exc:
         assert "APID 999 not found in ccf.dat" in str(exc)
@@ -122,11 +130,35 @@ def test_build_telecommands_returns_object_graph() -> None:
             },
         ]
     )
+    cpc = pd.DataFrame(
+        [
+            {
+                "PNAME": "PAR_A",
+                "DESC": "P0",
+                "PTC": 1,
+                "PFC": 8,
+                "UNIT": "",
+                "CATEG": "A",
+                "INTER": "R",
+                "DEFVAL": "",
+            },
+            {
+                "PNAME": "PAR_B",
+                "DESC": "P1",
+                "PTC": 1,
+                "PFC": 8,
+                "UNIT": "",
+                "CATEG": "A",
+                "INTER": "R",
+                "DEFVAL": "",
+            },
+        ]
+    )
 
-    commands = build_telecommands(mib=_FakeMib(ccf=ccf, cdf=cdf), apid=42)
+    commands = build_telecommands(mib=_FakeMib(ccf=ccf, cdf=cdf, cpc=cpc), apid=42)
 
     assert len(commands) == 1
     command = commands[0]
     assert command.command_name == "CMD_A"
     assert command.apid == 42
-    assert [item.parameter_name for item in command.parameters] == ["PAR_A", "PAR_B"]
+    assert [item.mnemonic for item in command.parameters] == ["PAR_A", "PAR_B"]

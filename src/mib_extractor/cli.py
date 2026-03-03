@@ -314,7 +314,7 @@ def build_spid_map_command(
     help="Output format.",
 )
 def build_command_map(code: str, apid: int, output_file: Path, output_format: str) -> None:
-    """Extract command definitions (CCF/CDF) for one TC APID and save a map table."""
+    """Extract command definitions (CCF/CDF/CPC) for one TC APID and save a map table."""
     try:
         archive = _archive()
         resolved_code = archive.resolve_code(code=code)

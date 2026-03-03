@@ -12,6 +12,12 @@ def _make_fake_mib(path: Path) -> Path:
     path.mkdir(parents=True, exist_ok=True)
     (path / "pcf.dat").write_text("a\tb\n", encoding="utf-8")
     (path / "plf.dat").write_text("c\td\n", encoding="utf-8")
+    (path / "cpc.dat").write_text(
+        "PAR_A\tParam A\t1\t8\tR\tD\t\tA\t\t\t\tR\t\tY\tN\t\tB\n"
+        "PAR_B\tParam B\t1\t16\tR\tD\t\tA\t\t\t\tR\t\tY\tN\t\tB\n"
+        "PAR_C\tParam C\t1\t8\tR\tD\t\tA\t\t\t\tR\t\tY\tN\t\tB\n",
+        encoding="utf-8",
+    )
     (path / "vdf.dat").write_text("SOLOMON\tbaseline\t1\t2\t5\n", encoding="utf-8")
     (path / "pid.dat").write_text(
         "3\t25\t100\t0\t0\t1001\tHousekeeping packet\t-\t1\t0\tN\t0\tY\t0\tN\t\n"

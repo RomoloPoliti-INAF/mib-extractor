@@ -63,14 +63,7 @@ Main functions:
 
 Dataclass representing one telecommand (`CCF`) with:
 - command metadata fields (`CNAME`, `APID`, `TYPE`, `STYPE`, ...)
-- `parameters: list[TelecommandParameter]`
-- runtime fields `value`, `calibrated`
-- runtime methods `calibrate()`, `reset_runtime()`
-
-### `TelecommandParameter`
-
-Dataclass representing one command parameter entry (`CDF`) with:
-- parameter metadata fields (`ELTYPE`, `ELLEN`, `BIT`, `PNAME`, ...)
+- `parameters: list[ParamDef]`
 - runtime fields `value`, `calibrated`
 - runtime methods `calibrate()`, `reset_runtime()`
 

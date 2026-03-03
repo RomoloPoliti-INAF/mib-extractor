@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use MIB Extractor, please cite it as follows."
 title: "MIB Extractor"
 abstract: "CLI tool to archive Mission Information Bases (MIB), inspect SPIDs, and build serializable SPID parameter maps for space telemetry workflows."
-version: "0.2.0"
+version: "0.3.0"
 doi: 10.5281/zenodo.18798971
 date-released: 2026-03-03
 url: https://github.com/RomoloPoliti-INAF/mib-extractor

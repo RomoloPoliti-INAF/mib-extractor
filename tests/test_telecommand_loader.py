@@ -3,6 +3,7 @@ from __future__ import annotations
 import pandas as pd
 
 from mib_extractor.calibration_strategy import LinearCalibration
+from mib_extractor.parameter_definition import ParamDef
 from mib_extractor.telecommand_loader import dataframe_to_telecommands
 
 
@@ -83,7 +84,8 @@ def test_dataframe_to_telecommands_builds_commands_with_parameter_objects() -> N
     assert command.command_name == "CMD_A"
     assert command.apid == 42
     assert len(command.parameters) == 2
-    assert [item.parameter_name for item in command.parameters] == ["PAR_A", "PAR_B"]
+    assert [item.mnemonic for item in command.parameters] == ["PAR_A", "PAR_B"]
+    assert command.parameters[0].identifier == "CMD_A.PAR_A"
 
 
 def test_telecommand_and_parameter_runtime_fields_behave_like_paramdef() -> None:
@@ -126,6 +128,8 @@ def test_telecommand_and_parameter_runtime_fields_behave_like_paramdef() -> None
 
     command = dataframe_to_telecommands(frame)[0]
     parameter = command.parameters[0]
+    assert isinstance(parameter, ParamDef)
+    assert parameter.mnemonic == "PAR_A"
 
     command.value = 5
     command.calibrate()

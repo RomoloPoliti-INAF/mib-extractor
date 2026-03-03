@@ -1,7 +1,7 @@
 # MIB Extractor
 
 ![Python Version](https://img.shields.io/badge/python-3.13%2B-blue?style=plastic&logo=python&logoColor=white)
-![Version](https://img.shields.io/badge/version-0.2.0-blueviolet?style=plastic)
+![Version](https://img.shields.io/badge/version-0.3.0-blueviolet?style=plastic)
 [![codecov](https://codecov.io/github/RomoloPoliti-INAF/mib-extractor/graph/badge.svg?token=C9FSBW02J5)](https://codecov.io/github/RomoloPoliti-INAF/mib-extractor)
 ![CI](https://github.com/RomoloPoliti-INAF/mib-extractor/actions/workflows/ci.yml/badge.svg)
 [![License: GPL v3+](https://img.shields.io/badge/License-GPLv3%2B-blueviolet.svg?style=plastic)](LICENSE)
@@ -214,15 +214,17 @@ for param in params:
   The package now includes typed telecommand classes:
 
   - `Telecommand` (`src/mib_extractor/telecommand_definition.py`)
-  - `TelecommandParameter` (`src/mib_extractor/telecommand_definition.py`)
+  - `ParamDef` (`src/mib_extractor/parameter_definition.py`) as command parameter type
 
-  Both classes expose runtime fields:
+  Runtime fields exposed by these objects:
 
   - `value`
   - `calibrated`
 
-  and runtime methods equivalent to `ParamDef`:
+  Runtime methods available on parameters (`ParamDef`):
 
+  - `build_unpack_format()`
+  - `extract()`
   - `calibrate()`
   - `reset_runtime()`
 
@@ -237,7 +239,7 @@ for param in params:
 
   cmd = commands[0]
   print(cmd.command_name, cmd.apid, len(cmd.parameters))
-  print(cmd.parameters[0].parameter_name)
+  print(cmd.parameters[0].mnemonic)
   ```
 
   Or build objects directly from a MIB folder/APID:
@@ -258,6 +260,10 @@ for param in params:
 - If a code prefix is ambiguous, CLI returns an error with possible matches.
 - Archive data is stored under `.mib_archive/` in the current working directory.
 
+## Changelog
+
+Release notes are available in [CHANGELOG.md](CHANGELOG.md).
+
 ## License
 
 This project is licensed under the GNU General Public License v3.0 or later (GPL-3.0-or-later).
@@ -267,6 +273,6 @@ See the [LICENSE](LICENSE) file for details.
 
 If you use this software in scientific work, please cite:
 
-- **MIB Extractor** (v0.2.0), DOI: https://doi.org/10.5281/zenodo.18798971
+- **MIB Extractor** (v0.3.0), DOI: https://doi.org/10.5281/zenodo.18798971
 
 Citation metadata is available in [CITATION.cff](CITATION.cff).

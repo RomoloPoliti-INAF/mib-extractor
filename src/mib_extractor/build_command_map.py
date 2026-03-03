@@ -6,16 +6,17 @@ from pathlib import Path
 import pandas as pd
 
 from .telecommand_definition import Telecommand
+from .mib_reader import MibDb_Essential
 
 
-def build_command_map_table(mib: object, apid: int) -> pd.DataFrame:
-    """Build a serializable command table for one APID using CCF and CDF."""
+def build_command_map_table(mib: MibDb_Essential, apid: int) -> pd.DataFrame:
+    """Build a serializable command table for one APID using CCF, CDF and CPC."""
     from .mib_reader import get_commands_by_apid
 
     return get_commands_by_apid(mib=mib, apid=apid)
 
 
-def build_telecommands(mib: object, apid: int) -> list[Telecommand]:
+def build_telecommands(mib: MibDb_Essential, apid: int) -> list[Telecommand]:
     from .telecommand_loader import dataframe_to_telecommands
 
     command_table = build_command_map_table(mib=mib, apid=apid)
@@ -48,7 +49,7 @@ def build_and_save_command_map(
     output_file: Path,
     output_format: str,
 ) -> Path:
-    from .mib_reader import MibDb_Essential
+    # from .mib_reader import MibDb_Essential
 
     logger = logging.getLogger(__name__)
     mib = MibDb_Essential(mib_folder=mib_folder, log=logger)
@@ -64,7 +65,7 @@ def build_telecommands_from_mib(
     mib_folder: Path,
     apid: int,
 ) -> list[Telecommand]:
-    from .mib_reader import MibDb_Essential
+    # from .mib_reader import MibDb_Essential
 
     logger = logging.getLogger(__name__)
     mib = MibDb_Essential(mib_folder=mib_folder, log=logger)
