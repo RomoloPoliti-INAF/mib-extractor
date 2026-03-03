@@ -1,6 +1,6 @@
 [project]
 name = "mib-extractor"
-version = "0.1.0"
+version = "0.2.0"
 description = "CLI tool to archive Mission Information Bases (MIB), inspect SPIDs, and build serializable SPID parameter maps."
 license = "GPL-3.0-or-later"
 authors = [{ name = "Romolo Politi", email = "romolo.politi@inaf.it" }]

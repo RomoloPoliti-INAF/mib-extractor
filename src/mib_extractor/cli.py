@@ -5,8 +5,10 @@ from rich.console import Console
 from rich.table import Table
 from rich.text import Text
 
+from .build_command_map import build_and_save_command_map
 from .build_spid_map import build_and_save_spid_map
 from .mib_archive import MibArchive
+from .mib_reader import MibDb_Essential
 
 click.rich_click.USE_RICH_MARKDOWN = True
 click.rich_click.USE_RICH_TRACEBACK = True
@@ -82,6 +84,34 @@ def _normalize_spid_values(raw_spids: tuple[str, ...]) -> list[int]:
     if not unique:
         raise click.BadParameter("At least one SPID is required.")
     return unique
+
+
+def _list_tc_apids(mib_folder: Path) -> list[int]:
+    mib = MibDb_Essential(mib_folder=mib_folder)
+    ccf = mib.get_table("CCF")
+    if "APID" not in ccf.columns:
+        raise ValueError("Missing APID column in ccf.dat.")
+
+    apids: set[int] = set()
+    for raw_value in ccf["APID"].tolist():
+        try:
+            apid = int(raw_value)
+        except (TypeError, ValueError):
+            continue
+        if apid >= 0:
+            apids.add(apid)
+    return sorted(apids)
+
+
+def _validate_tc_apid(mib_folder: Path, apid: int) -> None:
+    tc_apids = _list_tc_apids(mib_folder=mib_folder)
+    if not tc_apids:
+        raise ValueError("No TC APID values found in ccf.dat.")
+    if apid not in tc_apids:
+        available = ", ".join(str(value) for value in tc_apids)
+        raise ValueError(
+            f"APID {apid} is not a TC APID. Available TC APIDs: {available}"
+        )
 
 
 @cli.command(name="add")
@@ -265,3 +295,42 @@ def build_spid_map_command(
     click.echo(
         f"Saved SPID map for {resolved_code} ({len(spids)} SPID) to {saved_to} [{output_format.lower()}]"
     )
+
+@cli.command(name="build-command-map")
+@click.argument("code", shell_complete=_complete_codes)
+@click.option("--apid", type=click.INT, required=True, help="Telecommand APID to extract")
+@click.option(
+    "--output",
+    "output_file",
+    type=click.Path(path_type=Path, dir_okay=False),
+    required=True,
+    help="Output file path.",
+)
+@click.option(
+    "--format",
+    "output_format",
+    type=click.Choice(["parquet", "pickle"], case_sensitive=False),
+    required=True,
+    help="Output format.",
+)
+def build_command_map(code: str, apid: int, output_file: Path, output_format: str) -> None:
+    """Extract command definitions (CCF/CDF) for one TC APID and save a map table."""
+    try:
+        archive = _archive()
+        resolved_code = archive.resolve_code(code=code)
+        record = archive.get(code=resolved_code)
+        mib_folder = Path(record.cache_path)
+        _validate_tc_apid(mib_folder=mib_folder, apid=apid)
+        saved_to = build_and_save_command_map(
+            mib_folder=mib_folder,
+            apid=apid,
+            output_file=output_file,
+            output_format=output_format,
+        )
+    except ValueError as exc:
+        raise click.ClickException(str(exc)) from exc
+
+    click.echo(
+        f"Saved command map for {resolved_code} (APID {apid}) to {saved_to} [{output_format.lower()}]"
+    )
+    

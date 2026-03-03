@@ -36,10 +36,10 @@ Responsibility:
 Main methods:
 - `load_table(table_name)`: loads `<table_name>.dat` into a DataFrame.
 - `get_table(table_name)`: lazy access with in-memory cache.
-- `version` property: MIB version from `VDF`.
 
 Related functions:
 - `get_parametrs_by_spid(mib, spid)`: `PLF + PCF` join for SPID parameter definitions.
+- `get_commands_by_apid(mib, apid)`: `CCF + CDF` join for telecommand definitions.
 
 ## `build_spid_map` module (`src/mib_extractor/build_spid_map.py`)
 
@@ -47,6 +47,37 @@ Main functions:
 - `build_spid_map_table(mib, spids)`: builds serializable multi-SPID table.
 - `save_spid_map_table(spid_table, output_file, output_format)`: writes parquet/pickle.
 - `build_and_save_spid_map(mib_folder, spids, output_file, output_format)`: end-to-end orchestration.
+
+## `build_command_map` module (`src/mib_extractor/build_command_map.py`)
+
+Main functions:
+- `build_command_map_table(mib, apid)`: builds serializable command map table (`CCF + CDF`).
+- `build_telecommands(mib, apid)`: converts command map to `Telecommand` object graph.
+- `save_command_map_table(command_table, output_file, output_format)`: writes parquet/pickle.
+- `build_and_save_command_map(mib_folder, apid, output_file, output_format)`: end-to-end export.
+- `build_telecommands_from_mib(mib_folder, apid)`: direct object build from MIB folder.
+
+## Telecommand classes (`src/mib_extractor/telecommand_definition.py`)
+
+### `Telecommand`
+
+Dataclass representing one telecommand (`CCF`) with:
+- command metadata fields (`CNAME`, `APID`, `TYPE`, `STYPE`, ...)
+- `parameters: list[TelecommandParameter]`
+- runtime fields `value`, `calibrated`
+- runtime methods `calibrate()`, `reset_runtime()`
+
+### `TelecommandParameter`
+
+Dataclass representing one command parameter entry (`CDF`) with:
+- parameter metadata fields (`ELTYPE`, `ELLEN`, `BIT`, `PNAME`, ...)
+- runtime fields `value`, `calibrated`
+- runtime methods `calibrate()`, `reset_runtime()`
+
+## `telecommand_loader` module (`src/mib_extractor/telecommand_loader.py`)
+
+Main function:
+- `dataframe_to_telecommands(dataframe, sort_parameters_by_bit=True)`: builds `list[Telecommand]` from joined command DataFrame.
 
 ## CLI module (`src/mib_extractor/cli.py`)
 
@@ -58,4 +89,4 @@ Utility functions:
 - `_description_matches_filters`, `_highlight_description`, `_print_spids`
 
 Commands:
-- `add`, `remove`, `rename`, `list`, `spids`, `spid`, `build-spid-map`
+- `add`, `remove`, `rename`, `list`, `spids`, `spid`, `build-spid-map`, `build-command-map`

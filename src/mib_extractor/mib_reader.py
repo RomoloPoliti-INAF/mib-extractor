@@ -52,3 +52,34 @@ def get_parametrs_by_spid(mib: MibDb_Essential, spid: int) -> pd.DataFrame:
             "PFC",
         ]
     ]
+
+
+def get_commands_by_apid(mib: MibDb_Essential, apid: int) -> pd.DataFrame:
+    ccf = mib.get_table("CCF")
+    cdf = mib.get_table("CDF")
+
+    required_ccf = {"APID", "CNAME"}
+    missing_ccf = required_ccf.difference(ccf.columns)
+    if missing_ccf:
+        missing = ", ".join(sorted(missing_ccf))
+        raise ValueError(f"Missing required column(s) in ccf.dat: {missing}")
+
+    required_cdf = {"CNAME"}
+    missing_cdf = required_cdf.difference(cdf.columns)
+    if missing_cdf:
+        missing = ", ".join(sorted(missing_cdf))
+        raise ValueError(f"Missing required column(s) in cdf.dat: {missing}")
+
+    filtered = ccf[ccf["APID"] == apid].copy()
+    if filtered.empty:
+        raise ValueError(f"APID {apid} not found in ccf.dat")
+
+    ordered_ccf = filtered.sort_values(by=["CNAME", "TYPE", "STYPE"])
+    merged = pd.merge(
+        ordered_ccf,
+        cdf,
+        on="CNAME",
+        how="left",
+        suffixes=("_CCF", "_CDF"),
+    )
+    return merged.reset_index(drop=True)

@@ -18,6 +18,17 @@ def _make_fake_mib(path: Path) -> Path:
         "3\t25\t100\t0\t0\t1002\tScience packet\t-\t1\t0\tN\t0\tY\t0\tN\t\n",
         encoding="utf-8",
     )
+    (path / "ccf.dat").write_text(
+        "CMD_A\tCommand A\t-\tS\tN\tPKT_A\t1\t1\t42\t2\tN\tY\tN\tC\t0\tN\t0\t\t0\t0\t0\n"
+        "CMD_B\tCommand B\t-\tS\tN\tPKT_B\t1\t2\t77\t1\tN\tY\tN\tC\t0\tN\t0\t\t0\t0\t0\n",
+        encoding="utf-8",
+    )
+    (path / "cdf.dat").write_text(
+        "CMD_A\tA\tFirst field\t8\t0\t0\tPAR_A\tR\t\t\n"
+        "CMD_A\tA\tSecond field\t16\t8\t0\tPAR_B\tR\t\t\n"
+        "CMD_B\tA\tOnly field\t8\t0\t0\tPAR_C\tR\t\t\n",
+        encoding="utf-8",
+    )
     return path
 
 
@@ -269,3 +280,53 @@ def test_build_spid_map_adds_scet_fallback_metadata(tmp_path: Path) -> None:
             {"spicepy", "date_zero_fallback"}
         )
         assert all(value for value in scet_rows["SCET_ZERO_UTC"].tolist())
+
+
+def test_build_command_map_accepts_tc_apid(tmp_path: Path) -> None:
+    runner = CliRunner()
+    mib_dir = _make_fake_mib(tmp_path / "mib_input")
+
+    with runner.isolated_filesystem(temp_dir=tmp_path):
+        assert runner.invoke(cli, ["add", str(mib_dir), "--code", "mib001"]).exit_code == 0
+        output_path = Path("command_map.pkl")
+        result = runner.invoke(
+            cli,
+            [
+                "build-command-map",
+                "mib001",
+                "--apid",
+                "42",
+                "--output",
+                str(output_path),
+                "--format",
+                "pickle",
+            ],
+        )
+        assert result.exit_code == 0
+        assert output_path.exists()
+        exported = pd.read_pickle(output_path)
+        assert sorted(exported["CNAME"].unique().tolist()) == ["CMD_A"]
+        assert sorted(exported["PNAME"].dropna().tolist()) == ["PAR_A", "PAR_B"]
+
+
+def test_build_command_map_rejects_non_tc_apid(tmp_path: Path) -> None:
+    runner = CliRunner()
+    mib_dir = _make_fake_mib(tmp_path / "mib_input")
+
+    with runner.isolated_filesystem(temp_dir=tmp_path):
+        assert runner.invoke(cli, ["add", str(mib_dir), "--code", "mib001"]).exit_code == 0
+        result = runner.invoke(
+            cli,
+            [
+                "build-command-map",
+                "mib001",
+                "--apid",
+                "999",
+                "--output",
+                "command_map.pkl",
+                "--format",
+                "pickle",
+            ],
+        )
+        assert result.exit_code != 0
+        assert "APID 999 is not a TC APID" in result.output

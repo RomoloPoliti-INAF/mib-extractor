@@ -1,7 +1,7 @@
 # MIB Extractor
 
 ![Python Version](https://img.shields.io/badge/python-3.13%2B-blue?style=plastic&logo=python&logoColor=white)
-![Version](https://img.shields.io/badge/version-0.1.0-blueviolet?style=plastic)
+![Version](https://img.shields.io/badge/version-0.2.0-blueviolet?style=plastic)
 [![codecov](https://codecov.io/github/RomoloPoliti-INAF/mib-extractor/graph/badge.svg?token=C9FSBW02J5)](https://codecov.io/github/RomoloPoliti-INAF/mib-extractor)
 ![CI](https://github.com/RomoloPoliti-INAF/mib-extractor/actions/workflows/ci.yml/badge.svg)
 [![License: GPL v3+](https://img.shields.io/badge/License-GPLv3%2B-blueviolet.svg?style=plastic)](LICENSE)
@@ -87,6 +87,7 @@ Main commands:
 - `spids <code> [--filter WORD]...`
 - `spid <code> <spid_number>`
 - `build-spid-map <code> --spid ... --output <file> --format parquet|pickle --date-zero <ISO-UTC>`
+- `build-command-map <code> --apid <tc_apid> --output <file> --format parquet|pickle`
 
 ### Examples
 
@@ -116,6 +117,15 @@ mib-extractor build-spid-map mission-2-5 \
   --output ./out/spid_map.pkl \
   --format pickle \
   --date-zero 2025-01-01T00:00:00Z
+```
+
+Build command map (CCF + CDF) as pickle:
+
+```bash
+mib-extractor build-command-map mission-2-5 \
+  --apid 42 \
+  --output ./out/command_map.pkl \
+  --format pickle
 ```
 
 Build SPID map as parquet:
@@ -151,6 +161,8 @@ SCET metadata columns (only for SCET-like rows, `PTC=9`, `PFC=17`):
 
 - `SCET_MODE` (`spicepy` or `date_zero_fallback`)
 - `SCET_ZERO_UTC`
+
+For command maps (`build-command-map`), output rows come from `CCF + CDF` join and include command-level fields (`CNAME`, `APID`, `TYPE`, `STYPE`, ...), plus command-parameter fields (`ELTYPE`, `ELLEN`, `BIT`, `PNAME`, `INTER`, ...).
 
 ## Loading `pickle`/`parquet` and Building `ParamDef` Objects
 
@@ -197,6 +209,49 @@ for param in params:
     # param.calibrate()
 ```
 
+  ## Telecommand Object Model
+
+  The package now includes typed telecommand classes:
+
+  - `Telecommand` (`src/mib_extractor/telecommand_definition.py`)
+  - `TelecommandParameter` (`src/mib_extractor/telecommand_definition.py`)
+
+  Both classes expose runtime fields:
+
+  - `value`
+  - `calibrated`
+
+  and runtime methods equivalent to `ParamDef`:
+
+  - `calibrate()`
+  - `reset_runtime()`
+
+  Build object graphs from command-map DataFrames:
+
+  ```python
+  import pandas as pd
+  from mib_extractor.telecommand_loader import dataframe_to_telecommands
+
+  command_table = pd.read_pickle("./out/command_map.pkl")
+  commands = dataframe_to_telecommands(command_table)
+
+  cmd = commands[0]
+  print(cmd.command_name, cmd.apid, len(cmd.parameters))
+  print(cmd.parameters[0].parameter_name)
+  ```
+
+  Or build objects directly from a MIB folder/APID:
+
+  ```python
+  from pathlib import Path
+  from mib_extractor.build_command_map import build_telecommands_from_mib
+
+  commands = build_telecommands_from_mib(
+    mib_folder=Path("/path/to/mib"),
+    apid=42,
+  )
+  ```
+
 ## Notes
 
 - Code arguments in CLI commands support unique prefixes.
@@ -212,6 +267,6 @@ See the [LICENSE](LICENSE) file for details.
 
 If you use this software in scientific work, please cite:
 
-- **MIB Extractor** (v0.1.0), DOI: https://doi.org/10.5281/zenodo.18798971
+- **MIB Extractor** (v0.2.0), DOI: https://doi.org/10.5281/zenodo.18798971
 
 Citation metadata is available in [CITATION.cff](CITATION.cff).
