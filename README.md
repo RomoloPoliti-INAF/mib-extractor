@@ -61,7 +61,7 @@ If not installed, the tool falls back to CLI-provided `--date-zero`.
 With Poetry (optional extra):
 
 ```bash
-poetry add "spicepy>=1.0.5,<2.0.0" --optional
+poetry install --all-extras
 ```
 
 Or pip:

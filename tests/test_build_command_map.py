@@ -9,6 +9,7 @@ from mib_extractor.build_command_map import (
     build_telecommands,
     save_command_map_table,
 )
+from mib_extractor.tc_parameter_definition import TcParamDef
 
 
 class _FakeMib:
@@ -161,4 +162,5 @@ def test_build_telecommands_returns_object_graph() -> None:
     command = commands[0]
     assert command.command_name == "CMD_A"
     assert command.apid == 42
-    assert [item.mnemonic for item in command.parameters] == ["PAR_A", "PAR_B"]
+    assert [item.pname for item in command.parameters] == ["PAR_A", "PAR_B"]
+    assert isinstance(command.parameters[0], TcParamDef)

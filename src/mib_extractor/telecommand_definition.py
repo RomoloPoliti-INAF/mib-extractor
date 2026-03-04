@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from typing import Optional
 
 from .calibration_strategy import CalibrationStrategy
-from .parameter_definition import ParamDef
+from .tc_parameter_definition import TcParamDef
 
 
 @dataclass(slots=True)
@@ -30,7 +30,7 @@ class Telecommand:
     rapid: int
     ack: int
     subschedule_id: int
-    parameters: list[ParamDef] = field(default_factory=list)
+    parameters: list[TcParamDef] = field(default_factory=list)
 
     calibrator: Optional[CalibrationStrategy] = None
 

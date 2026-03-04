@@ -4,10 +4,9 @@ from datetime import UTC, datetime, timedelta
 import re
 
 
-try:
-    import spicepy as spice
-except ModuleNotFoundError:
-    spice = None
+
+import spicepy as spice
+
 
 
 def _parse_date_zero(date_zero: str) -> datetime:
@@ -34,7 +33,7 @@ def _parse_scet(scet: str) -> tuple[int, int]:
     return coarse, fine
 
 
-def scet_to_utc(scet: str, date_zero: str, spacecraft_id: int = -121) -> str:
+def scet_to_utc(scet: str, date_zero: str='', spacecraft_id: int = -121) -> str:
     """Convert SCET to UTC using spicepy if available, else date-zero fallback."""
     if spice is not None:
         try:
@@ -47,6 +46,8 @@ def scet_to_utc(scet: str, date_zero: str, spacecraft_id: int = -121) -> str:
     coarse, fine = _parse_scet(scet)
     epoch = _parse_date_zero(date_zero)
     # Fine ticks are interpreted at 1/65536 second resolution.
+    if date_zero == '':
+        epoch = datetime(1970, 1, 1, tzinfo=UTC)
     instant = epoch + timedelta(seconds=coarse + (fine / 65536.0))
     return instant.isoformat().replace("+00:00", "Z")
 

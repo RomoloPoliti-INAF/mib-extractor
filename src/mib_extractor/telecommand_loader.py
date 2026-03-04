@@ -5,7 +5,7 @@ from typing import Any
 
 import pandas as pd
 
-from .parameter_definition import ParamDef
+from .tc_parameter_definition import TcParamDef
 from .telecommand_definition import Telecommand
 
 
@@ -34,21 +34,25 @@ _COMMAND_COLUMN_ALIASES: dict[str, list[str]] = {
 }
 
 _PARAMETER_COLUMN_ALIASES: dict[str, list[str]] = {
-    "command_name": ["CNAME", "command_name"],
-    "element_type": ["ELTYPE", "CATEG", "element_type"],
-    "description": ["DESCR_CDF", "DESCR", "description","DESC"],
-    "parameter_description": ["DESC", "DESCR", "DESCR_CDF", "PARAM_DESCR", "parameter_description", "description"],
-    "bit_length": ["ELLEN", "bit_length"],
     "bit_offset": ["BIT", "bit_offset"],
-    "group_size": ["GRPSIZE", "group_size"],
-    "parameter_name": ["PNAME", "parameter_name"],
-    "interpretation": ["INTER_CPC", "INTER", "interpretation"],
-    "unit": ["UNIT", "unit"],
+    "bit_length": ["ELLEN", "bit_length"],
+    "pname": ["PNAME", "pname"],
+    "desc": ["DESC", "desc"],
     "ptc": ["PTC", "ptc"],
     "pfc": ["PFC", "pfc"],
-    "curtx": ["DESC", "DESCR", "DESCR_CDF", "curtx"],
-    "default_value": ["DEFVAL", "VALUE", "default_value"],
-    "tmid": ["TMID", "tmid"],
+    "dispfmt": ["DISPFMT", "dispfmt"],
+    "radix": ["RADIX", "radix"],
+    "unit": ["UNIT", "unit"],
+    "categ": ["CATEG", "categ"],
+    "prfref": ["PRFREF", "prfref"],
+    "ccaref": ["CCAREF", "ccaref"],
+    "pafref": ["PAFREF", "pafref"],
+    "inter": ["INTER_CPC", "INTER", "inter"],
+    "defval": ["DEFVAL", "defval"],
+    "corr": ["CORR", "corr"],
+    "obtid": ["OBTID", "obtid"],
+    "descr2": ["DESCR2_CPC", "DESCR2", "descr2"],
+    "endian": ["ENDIAN", "endian"],
 }
 
 
@@ -82,53 +86,27 @@ def _as_text(value: Any, default: str = "") -> str:
     return text if text else default
 
 
-def _as_optional_int(value: Any) -> int | None:
-    if value is None or pd.isna(value):
-        return None
-    try:
-        return int(value)
-    except (TypeError, ValueError):
-        return None
-
-
-def _ptc_from_interpretation(interpretation: str, bit_length: int) -> int:
-    interpretation_upper = interpretation.strip().upper()
-    if interpretation_upper == "I":
-        return 2
-    if interpretation_upper == "F" and bit_length in (32, 64):
-        return 5
-    return 1
-
-
-def _row_to_parameter(row: Mapping[Hashable, Any]) -> ParamDef:
-    description = _as_text(_read_field(row, _PARAMETER_COLUMN_ALIASES, "description"))
-    _ = _as_text(
-        _read_optional_field(row, _PARAMETER_COLUMN_ALIASES, "parameter_description"),
-        default=description,
-    )
-
-    command_name = _as_text(_read_field(row, _PARAMETER_COLUMN_ALIASES, "command_name"))
-    parameter_name = _as_text(_read_field(row, _PARAMETER_COLUMN_ALIASES, "parameter_name"))
-    bit_length = _as_int(_read_field(row, _PARAMETER_COLUMN_ALIASES, "bit_length"), "bit_length", default=0)
-    bit_offset = _as_int(_read_field(row, _PARAMETER_COLUMN_ALIASES, "bit_offset"), "bit_offset", default=0)
-    interpretation = _as_text(_read_field(row, _PARAMETER_COLUMN_ALIASES, "interpretation"), default="R")
-    ptc_value = _as_optional_int(_read_optional_field(row, _PARAMETER_COLUMN_ALIASES, "ptc"))
-    pfc_value = _as_optional_int(_read_optional_field(row, _PARAMETER_COLUMN_ALIASES, "pfc"))
-    ptc = ptc_value if ptc_value is not None else _ptc_from_interpretation(interpretation, bit_length)
-    pfc = pfc_value if pfc_value is not None else bit_length
-
-    return ParamDef(
-        identifier=description,# f"{command_name}.{parameter_name}",
-        mnemonic=parameter_name,
-        byte_location=bit_offset // 8,
-        bit_location=bit_offset % 8,
-        bit_length=bit_length,
+def _row_to_parameter(row: Mapping[Hashable, Any]) -> TcParamDef:
+    return TcParamDef(
+        bit_offset=_as_int(_read_optional_field(row, _PARAMETER_COLUMN_ALIASES, "bit_offset"), "bit_offset", default=0),
+        bit_length=_as_int(_read_optional_field(row, _PARAMETER_COLUMN_ALIASES, "bit_length"), "bit_length", default=0),
+        pname=_as_text(_read_field(row, _PARAMETER_COLUMN_ALIASES, "pname")),
+        desc=_as_text(_read_optional_field(row, _PARAMETER_COLUMN_ALIASES, "desc"), default=""),
+        ptc=_as_int(_read_optional_field(row, _PARAMETER_COLUMN_ALIASES, "ptc"), "ptc", default=-9999),
+        pfc=_as_int(_read_optional_field(row, _PARAMETER_COLUMN_ALIASES, "pfc"), "pfc", default=-9999),
+        dispfmt=_as_text(_read_optional_field(row, _PARAMETER_COLUMN_ALIASES, "dispfmt"), default="R"),
+        radix=_as_text(_read_optional_field(row, _PARAMETER_COLUMN_ALIASES, "radix"), default="D"),
         unit=_as_text(_read_optional_field(row, _PARAMETER_COLUMN_ALIASES, "unit"), default=""),
-        category=_as_text(_read_field(row, _PARAMETER_COLUMN_ALIASES, "element_type"), default="N"),
-        curtx=_as_text(_read_optional_field(row, _PARAMETER_COLUMN_ALIASES, "curtx"), default=description),
-        natur=interpretation,
-        ptc=ptc,
-        pfc=pfc,
+        categ=_as_text(_read_optional_field(row, _PARAMETER_COLUMN_ALIASES, "categ"), default="N"),
+        prfref=_as_text(_read_optional_field(row, _PARAMETER_COLUMN_ALIASES, "prfref"), default=""),
+        ccaref=_as_text(_read_optional_field(row, _PARAMETER_COLUMN_ALIASES, "ccaref"), default=""),
+        pafref=_as_text(_read_optional_field(row, _PARAMETER_COLUMN_ALIASES, "pafref"), default=""),
+        inter=_as_text(_read_optional_field(row, _PARAMETER_COLUMN_ALIASES, "inter"), default="R"),
+        defval=_as_text(_read_optional_field(row, _PARAMETER_COLUMN_ALIASES, "defval"), default=""),
+        corr=_as_text(_read_optional_field(row, _PARAMETER_COLUMN_ALIASES, "corr"), default="Y"),
+        obtid=_as_text(_read_optional_field(row, _PARAMETER_COLUMN_ALIASES, "obtid"), default="N"),
+        descr2=_as_text(_read_optional_field(row, _PARAMETER_COLUMN_ALIASES, "descr2"), default=""),
+        endian=_as_text(_read_optional_field(row, _PARAMETER_COLUMN_ALIASES, "endian"), default="B"),
     )
 
 
