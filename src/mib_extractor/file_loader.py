@@ -1,7 +1,10 @@
-import pandas as pd
 # from dev_tools.mib.mib_headers import HEADERS
 from pathlib import Path
+
+import pandas as pd
+
 from .mib_headers import headDict
+
 
 def file_to_df(fileName: Path) -> pd.DataFrame:
      # log.debug('File name is ' + fileName)
@@ -38,7 +41,7 @@ def file_to_df(fileName: Path) -> pd.DataFrame:
                 na_filter=False,
             )
         else:
-            typesDict = dict(zip(myCols, myDtype))
+            typesDict = dict(zip(myCols, myDtype, strict=True))
             df = pd.read_csv(
                 fileName,
                 names=myCols,
@@ -54,4 +57,3 @@ def file_to_df(fileName: Path) -> pd.DataFrame:
                 df[myCols[i]] = df[myCols[i]].fillna(val)
     #            df = df.astype({myCols[i]: myDtype[i]})
     return df
-

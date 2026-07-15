@@ -1,0 +1,19 @@
+[project]
+name = "scos-mib-reader"
+version = "0.1.0"
+description = "Standalone reader and SQLite precompiler for SCOS MIB databases"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [{ name = "Romolo Politi", email = "romolo.politi@inaf.it" }]
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "pandas>=3.0.1,<4.0.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.26,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "scos_mib_reader"

@@ -15,19 +15,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
+      - name: Setup uv
+        uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
         with:
           python-version: "3.13"
-
-      - name: Install Poetry
-        run: pip install poetry
+          enable-cache: true
 
       - name: Install dependencies
-        run: poetry install --with test
+        run: uv sync --frozen --all-packages
+
+      - name: Run lint
+        run: uv run --frozen ruff check src tests packages/mib-reader/src packages/mib-reader/tests packages/packet-decoder/src packages/packet-decoder/tests
+
+      - name: Build package
+        run: uv build --all-packages
 
       - name: Run tests
-        run: poetry run pytest --cov --cov-report=xml:coverage/coverage.xml --cov-branch
+        run: uv run --frozen pytest --cov --cov-report=xml:coverage/coverage.xml --cov-branch
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v5

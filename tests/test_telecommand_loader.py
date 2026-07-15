@@ -4,8 +4,8 @@ import pandas as pd
 import pytest
 
 from mib_extractor.calibration_strategy import LinearCalibration
-from mib_extractor.telecommand_loader import dataframe_to_telecommands
 from mib_extractor.tc_parameter_definition import TcParamDef
+from mib_extractor.telecommand_loader import dataframe_to_telecommands
 
 
 def test_dataframe_to_telecommands_builds_commands_with_parameter_objects() -> None:

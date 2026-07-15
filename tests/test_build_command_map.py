@@ -36,9 +36,36 @@ def test_build_command_map_table_filters_and_merges_by_apid() -> None:
     )
     cpc = pd.DataFrame(
         [
-            {"PNAME": "PAR_A", "DESC": "Param A", "PTC": 1, "PFC": 8, "UNIT": "", "CATEG": "A", "INTER": "R", "DEFVAL": ""},
-            {"PNAME": "PAR_B", "DESC": "Param B", "PTC": 1, "PFC": 8, "UNIT": "", "CATEG": "A", "INTER": "R", "DEFVAL": ""},
-            {"PNAME": "PAR_C", "DESC": "Param C", "PTC": 1, "PFC": 8, "UNIT": "", "CATEG": "A", "INTER": "R", "DEFVAL": ""},
+            {
+                "PNAME": "PAR_A",
+                "DESC": "Param A",
+                "PTC": 1,
+                "PFC": 8,
+                "UNIT": "",
+                "CATEG": "A",
+                "INTER": "R",
+                "DEFVAL": "",
+            },
+            {
+                "PNAME": "PAR_B",
+                "DESC": "Param B",
+                "PTC": 1,
+                "PFC": 8,
+                "UNIT": "",
+                "CATEG": "A",
+                "INTER": "R",
+                "DEFVAL": "",
+            },
+            {
+                "PNAME": "PAR_C",
+                "DESC": "Param C",
+                "PTC": 1,
+                "PFC": 8,
+                "UNIT": "",
+                "CATEG": "A",
+                "INTER": "R",
+                "DEFVAL": "",
+            },
         ]
     )
 
@@ -48,14 +75,55 @@ def test_build_command_map_table_filters_and_merges_by_apid() -> None:
     assert sorted(table["PNAME"].dropna().tolist()) == ["PAR_A", "PAR_B"]
 
 
+def test_build_command_map_table_combines_multiple_apids() -> None:
+    ccf = pd.DataFrame(
+        [
+            {"CNAME": "CMD_A", "APID": 42, "TYPE": 1, "STYPE": 1},
+            {"CNAME": "CMD_B", "APID": 77, "TYPE": 1, "STYPE": 2},
+        ]
+    )
+    cdf = pd.DataFrame(
+        [
+            {"CNAME": "CMD_A", "PNAME": "PAR_A", "ELTYPE": "A"},
+            {"CNAME": "CMD_B", "PNAME": "PAR_B", "ELTYPE": "A"},
+        ]
+    )
+    cpc = pd.DataFrame(
+        [
+            {"PNAME": "PAR_A", "PTC": 1, "PFC": 8},
+            {"PNAME": "PAR_B", "PTC": 1, "PFC": 8},
+        ]
+    )
+
+    table = build_command_map_table(
+        mib=_FakeMib(ccf=ccf, cdf=cdf, cpc=cpc), apid=[77, 42, 77]
+    )
+
+    assert table["APID"].drop_duplicates().tolist() == [42, 77]
+    assert table["CNAME"].tolist() == ["CMD_A", "CMD_B"]
+
+
 def test_build_command_map_table_raises_on_missing_apid() -> None:
     ccf = pd.DataFrame([{"CNAME": "CMD_A", "APID": 42, "TYPE": 1, "STYPE": 1}])
     cdf = pd.DataFrame([{"CNAME": "CMD_A", "PNAME": "PAR_A", "ELTYPE": "A"}])
-    cpc = pd.DataFrame([{"PNAME": "PAR_A", "DESC": "Param A", "PTC": 1, "PFC": 8, "UNIT": "", "CATEG": "A", "INTER": "R", "DEFVAL": ""}])
+    cpc = pd.DataFrame(
+        [
+            {
+                "PNAME": "PAR_A",
+                "DESC": "Param A",
+                "PTC": 1,
+                "PFC": 8,
+                "UNIT": "",
+                "CATEG": "A",
+                "INTER": "R",
+                "DEFVAL": "",
+            }
+        ]
+    )
 
     try:
         build_command_map_table(mib=_FakeMib(ccf=ccf, cdf=cdf, cpc=cpc), apid=999)
-        assert False, "Expected ValueError for missing APID"
+        raise AssertionError("Expected ValueError for missing APID")
     except ValueError as exc:
         assert "APID 999 not found in ccf.dat" in str(exc)
 

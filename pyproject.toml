@@ -3,6 +3,7 @@ name = "mib-extractor"
 version = "0.3.0"
 description = "CLI tool to archive Mission Information Bases (MIB), inspect SPIDs, and build serializable SPID parameter maps."
 license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
 authors = [{ name = "Romolo Politi", email = "romolo.politi@inaf.it" }]
 readme = "README.md"
 requires-python = ">=3.13"
@@ -37,6 +38,8 @@ dependencies = [
     "pandas (>=3.0.1,<4.0.0)",
     "bitstring (>=4.3.1,<5.0.0)",
     "fastparquet (>=2025.12.0,<2026.0.0)",
+    "scospy>=0.5.0",
+    "python-ccsds>=0.1.0",
 ]
 
 [project.urls]
@@ -51,21 +54,43 @@ spice = ["spicepy (>=1.0.5,<2.0.0)"]
 [project.scripts]
 mib-extractor = "mib_extractor.cli:cli"
 
-[tool.poetry]
-packages = [{ include = "mib_extractor", from = "src" }]
-
 [build-system]
-requires = ["poetry-core>=2.0.0,<3.0.0"]
-build-backend = "poetry.core.masonry.api"
+requires = ["uv_build>=0.11.26,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "mib_extractor"
+
+[tool.uv.workspace]
+members = ["packages/mib-reader", "packages/packet-decoder"]
 
 [dependency-groups]
-devel = ["ruff (>=0.15.2,<0.16.0)"]
-test = ["pytest (>=9.0.2,<10.0.0)", "pytest-cov (>=7.0.0,<8.0.0)"]
+dev = [
+    "pytest>=9.0.2,<10.0.0",
+    "pytest-cov>=7.0.0,<8.0.0",
+    "ruff>=0.15.2,<0.16.0",
+]
 
-[tool.ruff.lint.isort]
-known-first-party = ["mib_extractor"]
-combine-as-imports = true
-lines-after-imports = 2
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle
+    "F",    # Pyflakes
+    "I",    # isort
+    "UP",   # pyupgrade
+    "B",    # flake8-bugbear
+    "SIM",  # flake8-simplify
+]
+ignore = [
+    "E501", # handled by formatter
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
 
 [tool.pytest]
 markers = [
@@ -90,7 +115,7 @@ addopts = [
 
 
 ]
-testpaths = ["tests"]
+testpaths = ["tests", "packages/mib-reader/tests", "packages/packet-decoder/tests"]
 
 log_file = "test_log/pytest_log.log"
 log_file_level = "DEBUG"

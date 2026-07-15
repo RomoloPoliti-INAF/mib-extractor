@@ -51,7 +51,7 @@ Main functions:
 ## `build_command_map` module (`src/mib_extractor/build_command_map.py`)
 
 Main functions:
-- `build_command_map_table(mib, apid)`: builds serializable command map table (`CCF + CDF`).
+- `build_command_map_table(mib, apid)`: builds a serializable command map table (`CCF + CDF`) for one APID or an iterable of APIDs.
 - `build_telecommands(mib, apid)`: converts command map to `Telecommand` object graph.
 - `save_command_map_table(command_table, output_file, output_format)`: writes parquet/pickle.
 - `build_and_save_command_map(mib_folder, apid, output_file, output_format)`: end-to-end export.

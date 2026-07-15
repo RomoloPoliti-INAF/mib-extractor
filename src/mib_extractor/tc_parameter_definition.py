@@ -1,13 +1,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional
-
-from .calibration_strategy import CalibrationStrategy
-
 
 from bitstring import BitStream
 
+from .calibration_strategy import CalibrationStrategy
 
 
 @dataclass(slots=True)
@@ -35,7 +32,7 @@ class TcParamDef:
     bit_offset: int = 0
     bit_length: int = 0
 
-    calibrator: Optional[CalibrationStrategy] = None
+    calibrator: CalibrationStrategy | None = None
 
     value: int | float | str | None = None
     calibrated: int | float | str | None = None

@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 
-from typing import Optional
 from .calibration_strategy import CalibrationStrategy
 
 try:
@@ -23,7 +22,7 @@ class ParamDef:
     pfc: int
 
     # embedded calibration function
-    calibrator: Optional[CalibrationStrategy] = None
+    calibrator: CalibrationStrategy | None = None
 
     # --- Legacy runtime fields ---
     value: int | None | str = None

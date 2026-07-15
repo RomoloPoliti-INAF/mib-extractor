@@ -1,13 +1,12 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
 import re
+from datetime import UTC, datetime, timedelta
 
-
-
-import spicepy as spice
-
-
+try:
+    import spicepy as spice
+except ModuleNotFoundError:
+    spice = None  # type: ignore[assignment]
 
 def _parse_date_zero(date_zero: str) -> datetime:
     text = date_zero.strip()

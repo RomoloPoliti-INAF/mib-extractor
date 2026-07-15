@@ -1,6 +1,7 @@
-import rich_click as click
 import re
 from pathlib import Path
+
+import rich_click as click
 from rich.console import Console
 from rich.table import Table
 from rich.text import Text
@@ -14,9 +15,8 @@ click.rich_click.USE_RICH_MARKDOWN = True
 click.rich_click.USE_RICH_TRACEBACK = True
 click.rich_click.USE_RICH_ARGUMENTS = True
 
-CONTEXT_SETTINGS = dict(
-    help_option_names=['-h', '--help']
-    )
+CONTEXT_SETTINGS = dict(help_option_names=["-h", "--help"])
+
 
 @click.group(context_settings=CONTEXT_SETTINGS)
 def cli():
@@ -35,9 +35,7 @@ def _complete_codes(
     except Exception:
         return []
 
-    return [
-        row.code for row in rows if row.code.startswith(incomplete)
-    ]
+    return [row.code for row in rows if row.code.startswith(incomplete)]
 
 
 def _normalize_filter_terms(filters: tuple[str, ...]) -> list[str]:
@@ -86,6 +84,31 @@ def _normalize_spid_values(raw_spids: tuple[str, ...]) -> list[int]:
     return unique
 
 
+def _normalize_apid_values(raw_apids: tuple[str, ...]) -> list[int]:
+    values: list[int] = []
+    for raw in raw_apids:
+        for item in raw.split(","):
+            token = item.strip()
+            if not token:
+                continue
+            try:
+                apid = int(token)
+            except ValueError as exc:
+                raise click.BadParameter(
+                    f"Invalid APID value '{token}'. Use integer values.",
+                    param_hint="--apid",
+                ) from exc
+            if apid < 0:
+                raise click.BadParameter(
+                    "APID values must be non-negative.", param_hint="--apid"
+                )
+            values.append(apid)
+    unique = sorted(set(values))
+    if not unique:
+        raise click.BadParameter("At least one APID is required.", param_hint="--apid")
+    return unique
+
+
 def _list_tc_apids(mib_folder: Path) -> list[int]:
     mib = MibDb_Essential(mib_folder=mib_folder)
     ccf = mib.get_table("CCF")
@@ -115,7 +138,9 @@ def _validate_tc_apid(mib_folder: Path, apid: int) -> None:
 
 
 @cli.command(name="add")
-@click.argument("mib_path", type=click.Path(path_type=str, exists=True, file_okay=False))
+@click.argument(
+    "mib_path", type=click.Path(path_type=str, exists=True, file_okay=False)
+)
 @click.option("--code", help="Unique code to assign to this MIB.")
 def add_mib(mib_path: str, code: str | None) -> None:
     """Add a MIB folder to the local archive and cache."""
@@ -229,7 +254,9 @@ def _print_spids(code: str, filters: tuple[str, ...]) -> None:
 
     if not filtered_rows:
         if filter_terms:
-            click.echo(f"No SPIDs found for code={resolved_code} with the given filter.")
+            click.echo(
+                f"No SPIDs found for code={resolved_code} with the given filter."
+            )
         else:
             click.echo(f"No SPIDs found for code={resolved_code}")
         return
@@ -296,9 +323,16 @@ def build_spid_map_command(
         f"Saved SPID map for {resolved_code} ({len(spids)} SPID) to {saved_to} [{output_format.lower()}]"
     )
 
+
 @cli.command(name="build-command-map")
 @click.argument("code", shell_complete=_complete_codes)
-@click.option("--apid", type=click.INT, required=True, help="Telecommand APID to extract")
+@click.option(
+    "--apid",
+    "raw_apids",
+    multiple=True,
+    required=True,
+    help="TC APID. Repeat the option or pass comma-separated values.",
+)
 @click.option(
     "--output",
     "output_file",
@@ -313,24 +347,39 @@ def build_spid_map_command(
     required=True,
     help="Output format.",
 )
-def build_command_map(code: str, apid: int, output_file: Path, output_format: str) -> None:
-    """Extract command definitions (CCF/CDF/CPC) for one TC APID and save a map table."""
+@click.option(
+    "--instrument",
+    default=None,
+    help="Instrument name stored in the command-map metadata.",
+)
+def build_command_map(
+    code: str,
+    raw_apids: tuple[str, ...],
+    output_file: Path,
+    output_format: str,
+    instrument: str | None,
+) -> None:
+    """Extract command definitions for one or more TC APIDs."""
     try:
         archive = _archive()
         resolved_code = archive.resolve_code(code=code)
         record = archive.get(code=resolved_code)
         mib_folder = Path(record.cache_path)
-        _validate_tc_apid(mib_folder=mib_folder, apid=apid)
+        apids = _normalize_apid_values(raw_apids)
+        for apid in apids:
+            _validate_tc_apid(mib_folder=mib_folder, apid=apid)
         saved_to = build_and_save_command_map(
             mib_folder=mib_folder,
-            apid=apid,
+            apid=apids,
             output_file=output_file,
             output_format=output_format,
+            instrument=instrument,
         )
     except ValueError as exc:
         raise click.ClickException(str(exc)) from exc
 
+    apid_list = ", ".join(str(value) for value in apids)
     click.echo(
-        f"Saved command map for {resolved_code} (APID {apid}) to {saved_to} [{output_format.lower()}]"
+        f"Saved command map for {resolved_code} "
+        f"(APID: {apid_list}) to {saved_to} [{output_format.lower()}]"
     )
-    

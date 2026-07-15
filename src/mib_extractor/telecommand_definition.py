@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Optional
 
 from .calibration_strategy import CalibrationStrategy
 from .tc_parameter_definition import TcParamDef
@@ -32,7 +31,7 @@ class Telecommand:
     subschedule_id: int
     parameters: list[TcParamDef] = field(default_factory=list)
 
-    calibrator: Optional[CalibrationStrategy] = None
+    calibrator: CalibrationStrategy | None = None
 
     value: int | float | str | None = None
     calibrated: int | float | str | None = None

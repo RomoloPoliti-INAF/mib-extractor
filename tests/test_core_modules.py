@@ -40,7 +40,7 @@ def test_calibration_strategy_is_abstract() -> None:
 
     try:
         _Dummy()
-        assert False, "Expected TypeError for abstract class without __call__"
+        raise AssertionError("Expected TypeError for abstract class without __call__")
     except TypeError:
         assert True
 

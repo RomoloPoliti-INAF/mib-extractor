@@ -6,7 +6,6 @@ import pandas as pd
 
 from .parameter_definition import ParamDef
 
-
 _COLUMN_ALIASES: dict[str, list[str]] = {
     "identifier": ["DESCR", "identifier"],
     "mnemonic": ["NAME", "mnemonic"],

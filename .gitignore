@@ -1,0 +1,10 @@
+/.mib_archive/
+.coverage
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+/test_log/
+/coverage/
+.vscode/
+.ruff_cache/

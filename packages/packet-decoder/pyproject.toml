@@ -1,0 +1,24 @@
+[project]
+name = "scos-packet-decoder"
+version = "0.1.0"
+description = "Decode hexadecimal CCSDS/PUS telecommands using SCOS command maps"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [{ name = "Romolo Politi", email = "romolo.politi@inaf.it" }]
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastparquet>=2025.12.0,<2026.0.0",
+    "pandas>=3.0.1,<4.0.0",
+    "rich-click>=1.9.7,<2.0.0",
+]
+
+[project.scripts]
+scos-packet-decode = "scos_packet_decoder.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.11.26,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "scos_packet_decoder"

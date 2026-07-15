@@ -8,7 +8,6 @@ import pandas as pd
 from .tc_parameter_definition import TcParamDef
 from .telecommand_definition import Telecommand
 
-
 _COMMAND_COLUMN_ALIASES: dict[str, list[str]] = {
     "command_name": ["CNAME", "command_name"],
     "description": ["DESCR_CCF", "DESCR", "description"],

@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from click.testing import CliRunner
 import pandas as pd
+from click.testing import CliRunner
 
 from mib_extractor.cli import _complete_codes, cli
 
@@ -126,8 +126,12 @@ def test_code_autocomplete_lists_registered_codes(tmp_path: Path) -> None:
     mib_dir = _make_fake_mib(tmp_path / "mib_input")
 
     with runner.isolated_filesystem(temp_dir=tmp_path):
-        assert runner.invoke(cli, ["add", str(mib_dir), "--code", "mib001"]).exit_code == 0
-        assert runner.invoke(cli, ["add", str(mib_dir), "--code", "mib002"]).exit_code == 0
+        assert (
+            runner.invoke(cli, ["add", str(mib_dir), "--code", "mib001"]).exit_code == 0
+        )
+        assert (
+            runner.invoke(cli, ["add", str(mib_dir), "--code", "mib002"]).exit_code == 0
+        )
 
         completions = _complete_codes(None, None, "mib0")
         values = set(completions)
@@ -139,7 +143,9 @@ def test_spids_command_prints_spid_and_description(tmp_path: Path) -> None:
     mib_dir = _make_fake_mib(tmp_path / "mib_input")
 
     with runner.isolated_filesystem(temp_dir=tmp_path):
-        assert runner.invoke(cli, ["add", str(mib_dir), "--code", "mib001"]).exit_code == 0
+        assert (
+            runner.invoke(cli, ["add", str(mib_dir), "--code", "mib001"]).exit_code == 0
+        )
         result = runner.invoke(cli, ["spids", "mib001"])
         assert result.exit_code == 0
         assert "1001" in result.output
@@ -153,7 +159,9 @@ def test_spids_filter_keeps_only_matching_description(tmp_path: Path) -> None:
     mib_dir = _make_fake_mib(tmp_path / "mib_input")
 
     with runner.isolated_filesystem(temp_dir=tmp_path):
-        assert runner.invoke(cli, ["add", str(mib_dir), "--code", "mib001"]).exit_code == 0
+        assert (
+            runner.invoke(cli, ["add", str(mib_dir), "--code", "mib001"]).exit_code == 0
+        )
         result = runner.invoke(cli, ["spids", "mib001", "--filter", "science"])
         assert result.exit_code == 0
         assert "Science packet" in result.output
@@ -165,7 +173,9 @@ def test_spids_filter_accepts_multiple_words(tmp_path: Path) -> None:
     mib_dir = _make_fake_mib(tmp_path / "mib_input")
 
     with runner.isolated_filesystem(temp_dir=tmp_path):
-        assert runner.invoke(cli, ["add", str(mib_dir), "--code", "mib001"]).exit_code == 0
+        assert (
+            runner.invoke(cli, ["add", str(mib_dir), "--code", "mib001"]).exit_code == 0
+        )
         result = runner.invoke(
             cli,
             ["spids", "mib001", "--filter", "science", "--filter", "housekeeping"],
@@ -180,7 +190,9 @@ def test_spid_command_shows_single_spid(tmp_path: Path) -> None:
     mib_dir = _make_fake_mib(tmp_path / "mib_input")
 
     with runner.isolated_filesystem(temp_dir=tmp_path):
-        assert runner.invoke(cli, ["add", str(mib_dir), "--code", "mib001"]).exit_code == 0
+        assert (
+            runner.invoke(cli, ["add", str(mib_dir), "--code", "mib001"]).exit_code == 0
+        )
         result = runner.invoke(cli, ["spid", "mib001", "1002"])
         assert result.exit_code == 0
         assert "1002" in result.output
@@ -193,7 +205,9 @@ def test_spid_command_returns_message_when_spid_missing(tmp_path: Path) -> None:
     mib_dir = _make_fake_mib(tmp_path / "mib_input")
 
     with runner.isolated_filesystem(temp_dir=tmp_path):
-        assert runner.invoke(cli, ["add", str(mib_dir), "--code", "mib001"]).exit_code == 0
+        assert (
+            runner.invoke(cli, ["add", str(mib_dir), "--code", "mib001"]).exit_code == 0
+        )
         result = runner.invoke(cli, ["spid", "mib001", "9999"])
         assert result.exit_code == 0
         assert "SPID 9999 not found for code=mib001" in result.output
@@ -204,7 +218,12 @@ def test_unique_prefix_is_resolved_automatically(tmp_path: Path) -> None:
     mib_dir = _make_fake_mib(tmp_path / "mib_input")
 
     with runner.isolated_filesystem(temp_dir=tmp_path):
-        assert runner.invoke(cli, ["add", str(mib_dir), "--code", "mission-alpha"]).exit_code == 0
+        assert (
+            runner.invoke(
+                cli, ["add", str(mib_dir), "--code", "mission-alpha"]
+            ).exit_code
+            == 0
+        )
         result = runner.invoke(cli, ["remove", "mission-a"])
         assert result.exit_code == 0
         assert "Removed MIB code=mission-alpha" in result.output
@@ -215,8 +234,18 @@ def test_ambiguous_prefix_returns_possible_matches(tmp_path: Path) -> None:
     mib_dir = _make_fake_mib(tmp_path / "mib_input")
 
     with runner.isolated_filesystem(temp_dir=tmp_path):
-        assert runner.invoke(cli, ["add", str(mib_dir), "--code", "mission-alpha"]).exit_code == 0
-        assert runner.invoke(cli, ["add", str(mib_dir), "--code", "mission-beta"]).exit_code == 0
+        assert (
+            runner.invoke(
+                cli, ["add", str(mib_dir), "--code", "mission-alpha"]
+            ).exit_code
+            == 0
+        )
+        assert (
+            runner.invoke(
+                cli, ["add", str(mib_dir), "--code", "mission-beta"]
+            ).exit_code
+            == 0
+        )
         result = runner.invoke(cli, ["spids", "mission-"])
         assert result.exit_code != 0
         assert "Ambiguous code 'mission-'" in result.output
@@ -229,7 +258,9 @@ def test_build_spid_map_command_writes_pickle(tmp_path: Path) -> None:
     mib_dir = _make_spid_map_mib(tmp_path / "map_input")
 
     with runner.isolated_filesystem(temp_dir=tmp_path):
-        assert runner.invoke(cli, ["add", str(mib_dir), "--code", "map001"]).exit_code == 0
+        assert (
+            runner.invoke(cli, ["add", str(mib_dir), "--code", "map001"]).exit_code == 0
+        )
         output_path = Path("spid_map.pkl")
         result = runner.invoke(
             cli,
@@ -261,7 +292,9 @@ def test_build_spid_map_adds_scet_fallback_metadata(tmp_path: Path) -> None:
     mib_dir = _make_spid_map_mib(tmp_path / "map_input")
 
     with runner.isolated_filesystem(temp_dir=tmp_path):
-        assert runner.invoke(cli, ["add", str(mib_dir), "--code", "map001"]).exit_code == 0
+        assert (
+            runner.invoke(cli, ["add", str(mib_dir), "--code", "map001"]).exit_code == 0
+        )
         output_path = Path("spid_map.pkl")
         result = runner.invoke(
             cli,
@@ -293,7 +326,9 @@ def test_build_command_map_accepts_tc_apid(tmp_path: Path) -> None:
     mib_dir = _make_fake_mib(tmp_path / "mib_input")
 
     with runner.isolated_filesystem(temp_dir=tmp_path):
-        assert runner.invoke(cli, ["add", str(mib_dir), "--code", "mib001"]).exit_code == 0
+        assert (
+            runner.invoke(cli, ["add", str(mib_dir), "--code", "mib001"]).exit_code == 0
+        )
         output_path = Path("command_map.pkl")
         result = runner.invoke(
             cli,
@@ -306,6 +341,8 @@ def test_build_command_map_accepts_tc_apid(tmp_path: Path) -> None:
                 str(output_path),
                 "--format",
                 "pickle",
+                "--instrument",
+                "SIMBIO",
             ],
         )
         assert result.exit_code == 0
@@ -313,6 +350,49 @@ def test_build_command_map_accepts_tc_apid(tmp_path: Path) -> None:
         exported = pd.read_pickle(output_path)
         assert sorted(exported["CNAME"].unique().tolist()) == ["CMD_A"]
         assert sorted(exported["PNAME"].dropna().tolist()) == ["PAR_A", "PAR_B"]
+        assert exported.attrs == {
+            "map_type": "command_map",
+            "apid": 42,
+            "apids": [42],
+            "instrument": "SIMBIO",
+            "mib_version": "SOLOMON_baseline",
+        }
+
+
+def test_build_command_map_accepts_multiple_tc_apids(tmp_path: Path) -> None:
+    runner = CliRunner()
+    mib_dir = _make_fake_mib(tmp_path / "mib_input")
+
+    with runner.isolated_filesystem(temp_dir=tmp_path):
+        assert (
+            runner.invoke(cli, ["add", str(mib_dir), "--code", "mib001"]).exit_code == 0
+        )
+        output_path = Path("multi_command_map.parquet")
+        result = runner.invoke(
+            cli,
+            [
+                "build-command-map",
+                "mib001",
+                "--apid",
+                "77,42",
+                "--apid",
+                "42",
+                "--output",
+                str(output_path),
+                "--format",
+                "parquet",
+                "--instrument",
+                "SIMBIO",
+            ],
+        )
+
+        assert result.exit_code == 0
+        assert "APID: 42, 77" in result.output
+        exported = pd.read_parquet(output_path)
+        assert exported["APID"].drop_duplicates().tolist() == [42, 77]
+        assert sorted(exported["CNAME"].unique().tolist()) == ["CMD_A", "CMD_B"]
+        assert exported.attrs["apid"] is None
+        assert exported.attrs["apids"] == [42, 77]
 
 
 def test_build_command_map_rejects_non_tc_apid(tmp_path: Path) -> None:
@@ -320,7 +400,9 @@ def test_build_command_map_rejects_non_tc_apid(tmp_path: Path) -> None:
     mib_dir = _make_fake_mib(tmp_path / "mib_input")
 
     with runner.isolated_filesystem(temp_dir=tmp_path):
-        assert runner.invoke(cli, ["add", str(mib_dir), "--code", "mib001"]).exit_code == 0
+        assert (
+            runner.invoke(cli, ["add", str(mib_dir), "--code", "mib001"]).exit_code == 0
+        )
         result = runner.invoke(
             cli,
             [

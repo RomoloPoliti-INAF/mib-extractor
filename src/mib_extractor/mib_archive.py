@@ -4,10 +4,10 @@ import csv
 import json
 import re
 import shutil
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Iterable
 
 
 @dataclass(frozen=True)
